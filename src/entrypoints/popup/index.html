@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YTM Force HD</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-badge">HD</span>
+          <div>
+            <h1 class="brand-title">YTM Force HD</h1>
+            <p class="brand-sub">YouTube Music quality cap</p>
+          </div>
+        </div>
+        <span id="status-badge" class="status-badge">1080p</span>
+      </header>
+
+      <section class="card">
+        <label class="field-label" for="quality-select">Target Maximum Quality</label>
+        <div class="select-wrap">
+          <select id="quality-select" class="quality-select"></select>
+        </div>
+        <p class="hint">
+          Plays videos at the highest available quality up to this limit. Stored locally on this
+          device.
+        </p>
+
+        <div id="quick-presets" class="preset-grid" aria-label="Quick quality presets"></div>
+      </section>
+
+      <section class="card status-card">
+        <div class="status-row">
+          <span class="status-key">Current Tab</span>
+          <span id="tab-mode" class="status-val">Checking…</span>
+        </div>
+        <div id="playback-details" class="playback-details" hidden>
+          <div class="status-row">
+            <span class="status-key">Playing Quality</span>
+            <span id="active-quality" class="status-val">—</span>
+          </div>
+          <div class="status-row">
+            <span class="status-key">Available</span>
+            <span id="available-qualities" class="status-val status-muted">—</span>
+          </div>
+          <p id="override-note" class="override-note" hidden>
+            Native player override active for this video only. Target resumes on the next video.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "name": "ytm-force-hd",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chromium extension (Chrome & Edge) that automatically sets YouTube Music video quality up to a user-configured maximum, with a quick-override dropdown.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "wxt",
+    "dev:edge": "wxt -b edge",
+    "build": "wxt build",
+    "build:edge": "wxt build -b edge",
+    "build:all": "wxt build && wxt build -b edge",
+    "zip": "wxt zip",
+    "zip:edge": "wxt zip -b edge",
+    "zip:all": "wxt zip && wxt zip -b edge",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "postinstall": "wxt prepare"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4",
+    "wxt": "^0.20.6"
+  }
+}
