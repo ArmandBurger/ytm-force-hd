@@ -1,3 +1,4 @@
+import type { AvPlaybackMode, PreferredPlaybackMode } from './playback-mode';
 import type { TargetQuality, YouTubeQualityLevel } from './quality';
 
 export const BRIDGE_SOURCE = 'ytm-force-hd-bridge';
@@ -9,6 +10,10 @@ export interface PlayerSnapshot {
   availableQualities: YouTubeQualityLevel[];
   targetQuality: TargetQuality;
   manualOverrideActive: boolean;
+  preferredPlaybackMode: PreferredPlaybackMode;
+  avPlaybackMode: AvPlaybackMode | null;
+  canSwitchAvMode: boolean;
+  avManualOverrideActive: boolean;
 }
 
 export type BridgeToMainMessage =
@@ -17,6 +22,13 @@ export type BridgeToMainMessage =
       direction: 'to-main';
       type: 'SET_TARGET';
       target: TargetQuality;
+      forceApply: boolean;
+    }
+  | {
+      source: typeof BRIDGE_SOURCE;
+      direction: 'to-main';
+      type: 'SET_PLAYBACK_MODE';
+      mode: PreferredPlaybackMode;
       forceApply: boolean;
     }
   | {
@@ -50,7 +62,7 @@ export function isBridgeToMainMessage(data: unknown): data is BridgeToMainMessag
   return (
     msg.source === BRIDGE_SOURCE &&
     msg.direction === 'to-main' &&
-    (msg.type === 'SET_TARGET' || msg.type === 'REQUEST_STATE')
+    (msg.type === 'SET_TARGET' || msg.type === 'SET_PLAYBACK_MODE' || msg.type === 'REQUEST_STATE')
   );
 }
 

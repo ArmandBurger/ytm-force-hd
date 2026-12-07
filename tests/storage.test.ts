@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import {
+  PREFERRED_PLAYBACK_MODE_STORAGE_KEY,
   TARGET_QUALITY_STORAGE_KEY,
+  getPreferredPlaybackMode,
   getTargetQuality,
+  setPreferredPlaybackMode,
   setTargetQuality,
+  watchPreferredPlaybackMode,
   watchTargetQuality,
 } from '../src/lib/storage';
 
@@ -39,5 +43,34 @@ describe('local target quality storage', () => {
     unsubscribe();
     await setTargetQuality('large');
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('local preferred playback mode storage', () => {
+  beforeEach(() => {
+    fakeBrowser.reset();
+  });
+
+  it('defaults to video when nothing is stored', async () => {
+    expect(await getPreferredPlaybackMode()).toBe('video');
+  });
+
+  it('persists, validates, and watches preferred playback mode in storage.local', async () => {
+    const listener = vi.fn();
+    const unsubscribe = watchPreferredPlaybackMode(listener);
+
+    await setPreferredPlaybackMode('off');
+    expect(await getPreferredPlaybackMode()).toBe('off');
+    expect(listener).toHaveBeenCalledWith('off');
+
+    const raw = await fakeBrowser.storage.local.get(PREFERRED_PLAYBACK_MODE_STORAGE_KEY);
+    expect(raw[PREFERRED_PLAYBACK_MODE_STORAGE_KEY]).toBe('off');
+
+    unsubscribe();
+    await setPreferredPlaybackMode('song');
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    await fakeBrowser.storage.local.set({ [PREFERRED_PLAYBACK_MODE_STORAGE_KEY]: 'bogus' });
+    expect(await getPreferredPlaybackMode()).toBe('video');
   });
 });

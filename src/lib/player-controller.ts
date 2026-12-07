@@ -1,4 +1,5 @@
 import type { PlayerSnapshot } from './bridge';
+import { DEFAULT_PREFERRED_PLAYBACK_MODE } from './playback-mode';
 import {
   DEFAULT_TARGET_QUALITY,
   type TargetQuality,
@@ -229,6 +230,10 @@ export class PlayerController {
       availableQualities,
       targetQuality: this.targetQuality,
       manualOverrideActive: this.isCurrentVideoManuallyOverridden(),
+      preferredPlaybackMode: DEFAULT_PREFERRED_PLAYBACK_MODE,
+      avPlaybackMode: null,
+      canSwitchAvMode: false,
+      avManualOverrideActive: false,
     };
   }
 

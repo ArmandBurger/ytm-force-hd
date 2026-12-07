@@ -13,7 +13,7 @@
           <span class="brand-badge">YHD</span>
           <div>
             <h1 class="brand-title">YTM Force HD</h1>
-            <p class="brand-sub">YouTube Music quality cap</p>
+            <p class="brand-sub">YouTube Music quality &amp; video mode</p>
           </div>
         </div>
         <span id="status-badge" class="status-badge">1080p</span>
@@ -32,10 +32,31 @@
         <div id="quick-presets" class="preset-grid" aria-label="Quick quality presets"></div>
       </section>
 
+      <section class="card">
+        <div class="field-row">
+          <span class="field-label">Auto Playback Mode</span>
+          <span id="mode-badge" class="mode-badge">Video</span>
+        </div>
+        <div
+          id="playback-mode-group"
+          class="mode-segmented"
+          role="radiogroup"
+          aria-label="Auto playback mode"
+        ></div>
+        <p class="hint">
+          Switches new tracks to Video once playback starts (when a video exists). Manual Song
+          switches stay active until the next track.
+        </p>
+      </section>
+
       <section class="card status-card">
         <div class="status-row">
           <span class="status-key">Current Tab</span>
           <span id="tab-mode" class="status-val">Checking…</span>
+        </div>
+        <div id="av-status-row" class="status-row" hidden>
+          <span class="status-key">Track Mode</span>
+          <span id="av-mode-val" class="status-val">—</span>
         </div>
         <div id="playback-details" class="playback-details" hidden>
           <div class="status-row">
@@ -50,6 +71,9 @@
             Native player override active for this video only. Target resumes on the next video.
           </p>
         </div>
+        <p id="av-override-note" class="override-note" hidden>
+          Manual Song/Video switch active for this track only. Auto mode resumes on the next track.
+        </p>
       </section>
     </main>
 

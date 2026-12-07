@@ -1,4 +1,5 @@
 import type { PlayerSnapshot } from '../lib/bridge';
+import { PLAYBACK_MODE_OPTIONS, type PreferredPlaybackMode } from '../lib/playback-mode';
 import {
   QUALITY_OPTIONS,
   type TargetQuality,
@@ -8,6 +9,7 @@ import {
 
 export interface PlayerBarDropdownCallbacks {
   onSelectTarget: (target: TargetQuality) => void;
+  onSelectPlaybackMode: (mode: PreferredPlaybackMode) => void;
 }
 
 export type MountMode = 'player-bar' | 'fullscreen' | 'nav-bar' | 'floating';
@@ -248,6 +250,67 @@ const STYLES = `
   margin: 4px 12px;
   background: rgba(255, 255, 255, 0.08);
 }
+
+.mode-section {
+  padding: 9px 14px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mode-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cccccc;
+  letter-spacing: 0.02em;
+}
+
+.mode-note {
+  font-size: 10px;
+  color: #ffd07a;
+}
+
+.mode-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.mode-btn {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #bdbdbd;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 4px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.mode-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mode-btn.is-active {
+  background: rgba(255, 46, 76, 0.28);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 46, 76, 0.55);
+}
 `;
 
 export class PlayerBarDropdown {
@@ -259,6 +322,8 @@ export class PlayerBarDropdown {
   private readonly menu: HTMLDivElement;
   private readonly subtitleEl: HTMLDivElement;
   private readonly listEl: HTMLDivElement;
+  private readonly modeGroupEl: HTMLDivElement;
+  private readonly modeNoteEl: HTMLSpanElement;
 
   private isOpen = false;
   private mountMode: MountMode = 'player-bar';
@@ -354,7 +419,29 @@ export class PlayerBarDropdown {
     this.listEl = document.createElement('div');
     this.listEl.className = 'menu-list';
 
-    this.menu.append(header, this.listEl);
+    const modeSection = document.createElement('div');
+    modeSection.className = 'mode-section';
+
+    const modeHeader = document.createElement('div');
+    modeHeader.className = 'mode-header';
+
+    const modeLabel = document.createElement('span');
+    modeLabel.className = 'mode-label';
+    modeLabel.textContent = 'Auto Mode';
+
+    this.modeNoteEl = document.createElement('span');
+    this.modeNoteEl.className = 'mode-note';
+
+    modeHeader.append(modeLabel, this.modeNoteEl);
+
+    this.modeGroupEl = document.createElement('div');
+    this.modeGroupEl.className = 'mode-group';
+    this.modeGroupEl.setAttribute('role', 'radiogroup');
+    this.modeGroupEl.setAttribute('aria-label', 'Auto Song or Video playback mode');
+
+    modeSection.append(modeHeader, this.modeGroupEl);
+
+    this.menu.append(header, this.listEl, modeSection);
     this.shadow.append(this.button, this.menu);
 
     document.addEventListener('click', this.handleOutsideClick, true);
@@ -496,6 +583,31 @@ export class PlayerBarDropdown {
 
     this.subtitleEl.textContent = display.tooltip;
     this.renderMenuItems();
+    this.renderModeSelector();
+  }
+
+  private renderModeSelector(): void {
+    this.modeNoteEl.textContent = this.snapshot.avManualOverrideActive ? 'Manual (this track)' : '';
+    this.modeGroupEl.replaceChildren();
+
+    for (const option of PLAYBACK_MODE_OPTIONS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-btn';
+      btn.setAttribute('role', 'radio');
+      const isSelected = this.snapshot.preferredPlaybackMode === option.value;
+      btn.setAttribute('aria-checked', String(isSelected));
+      btn.title = option.description;
+      btn.textContent = option.label;
+      if (isSelected) {
+        btn.classList.add('is-active');
+      }
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        this.callbacks.onSelectPlaybackMode(option.value);
+      });
+      this.modeGroupEl.appendChild(btn);
+    }
   }
 
   private renderMenuItems(): void {

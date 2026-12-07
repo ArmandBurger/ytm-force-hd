@@ -6,8 +6,16 @@ import {
   type PlayerSnapshot,
   isBridgeToIsolatedMessage,
 } from '../lib/bridge';
+import { DEFAULT_PREFERRED_PLAYBACK_MODE, type PreferredPlaybackMode } from '../lib/playback-mode';
 import { DEFAULT_TARGET_QUALITY, type TargetQuality } from '../lib/quality';
-import { getTargetQuality, setTargetQuality, watchTargetQuality } from '../lib/storage';
+import {
+  getPreferredPlaybackMode,
+  getTargetQuality,
+  setPreferredPlaybackMode,
+  setTargetQuality,
+  watchPreferredPlaybackMode,
+  watchTargetQuality,
+} from '../lib/storage';
 
 function postToMain(message: BridgeToMainMessage): void {
   window.postMessage(message, window.location.origin);
@@ -18,6 +26,7 @@ export default defineContentScript({
   runAt: 'document_idle',
   async main() {
     let currentTarget: TargetQuality = await getTargetQuality();
+    let currentPlaybackMode: PreferredPlaybackMode = await getPreferredPlaybackMode();
     let latestSnapshot: PlayerSnapshot = {
       connected: false,
       videoId: null,
@@ -25,6 +34,10 @@ export default defineContentScript({
       availableQualities: [],
       targetQuality: currentTarget,
       manualOverrideActive: false,
+      preferredPlaybackMode: currentPlaybackMode,
+      avPlaybackMode: null,
+      canSwitchAvMode: false,
+      avManualOverrideActive: false,
     };
 
     const pushTargetToMain = (target: TargetQuality, forceApply: boolean) => {
@@ -33,6 +46,16 @@ export default defineContentScript({
         direction: 'to-main',
         type: 'SET_TARGET',
         target,
+        forceApply,
+      });
+    };
+
+    const pushPlaybackModeToMain = (mode: PreferredPlaybackMode, forceApply: boolean) => {
+      postToMain({
+        source: BRIDGE_SOURCE,
+        direction: 'to-main',
+        type: 'SET_PLAYBACK_MODE',
+        mode,
         forceApply,
       });
     };
@@ -48,6 +71,17 @@ export default defineContentScript({
         dropdown.update(latestSnapshot);
         void setTargetQuality(nextTarget);
         pushTargetToMain(nextTarget, true);
+      },
+      onSelectPlaybackMode: (nextMode) => {
+        currentPlaybackMode = nextMode;
+        latestSnapshot = {
+          ...latestSnapshot,
+          preferredPlaybackMode: nextMode,
+          avManualOverrideActive: false,
+        };
+        dropdown.update(latestSnapshot);
+        void setPreferredPlaybackMode(nextMode);
+        pushPlaybackModeToMain(nextMode, true);
       },
     });
 
@@ -80,6 +114,7 @@ export default defineContentScript({
 
       if (event.data.type === 'MAIN_READY') {
         pushTargetToMain(currentTarget, true);
+        pushPlaybackModeToMain(currentPlaybackMode, false);
         postToMain({
           source: BRIDGE_SOURCE,
           direction: 'to-main',
@@ -89,6 +124,7 @@ export default defineContentScript({
         latestSnapshot = {
           ...event.data.state,
           targetQuality: currentTarget,
+          preferredPlaybackMode: currentPlaybackMode,
         };
         dropdown.update(latestSnapshot);
         ensureMounted();
@@ -109,6 +145,20 @@ export default defineContentScript({
       pushTargetToMain(nextTarget, true);
     });
 
+    watchPreferredPlaybackMode((nextMode) => {
+      if (nextMode === currentPlaybackMode) {
+        return;
+      }
+      currentPlaybackMode = nextMode;
+      latestSnapshot = {
+        ...latestSnapshot,
+        preferredPlaybackMode: nextMode,
+        avManualOverrideActive: false,
+      };
+      dropdown.update(latestSnapshot);
+      pushPlaybackModeToMain(nextMode, true);
+    });
+
     browser.runtime.onMessage.addListener((message: unknown) => {
       if (
         typeof message === 'object' &&
@@ -123,6 +173,7 @@ export default defineContentScript({
         return Promise.resolve({
           ...latestSnapshot,
           targetQuality: currentTarget ?? DEFAULT_TARGET_QUALITY,
+          preferredPlaybackMode: currentPlaybackMode ?? DEFAULT_PREFERRED_PLAYBACK_MODE,
         } satisfies PlayerSnapshot);
       }
       return undefined;
@@ -157,6 +208,7 @@ export default defineContentScript({
 
     ensureMounted();
     pushTargetToMain(currentTarget, true);
+    pushPlaybackModeToMain(currentPlaybackMode, false);
     postToMain({
       source: BRIDGE_SOURCE,
       direction: 'to-main',
